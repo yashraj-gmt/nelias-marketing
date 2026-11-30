@@ -81,6 +81,7 @@ export function ModulesSection({ tone = "tint", headingId = "modules-heading" })
             </h2>
             <p className="mt-4 text-lead leading-relaxed text-fg-muted">
               {t("home:modules.intro", {
+                solo: MODULES_INCLUDED.solo,
                 start: MODULES_INCLUDED.start,
                 business: MODULES_INCLUDED.business,
                 professional: MODULES_INCLUDED.professional,

@@ -65,7 +65,7 @@
     },
     "includes": {
       "q": "What does the subscription include?",
-      "a": "The platform, the Sector Engine, a number of standard modules ({{start}}, {{business}} or {{professional}} depending on the plan), users, storage and the service level of the plan."
+      "a": "The platform, the Sector Engine, a number of standard modules ({{solo}}, {{start}}, {{business}} or {{professional}} depending on the plan), users, storage and the service level of the plan."
     },
     "moreModules": {
       "q": "Can I use more modules than my plan includes?",
@@ -85,7 +85,7 @@
     },
     "hosted": {
       "q": "Is my data hosted in Côte d’Ivoire?",
-      "a": "Hosting in Côte d’Ivoire is possible with the Sovereign offer, on quote. The Shared mode is included in the START, BUSINESS and PROFESSIONAL plans."
+      "a": "Hosting in Côte d’Ivoire is possible with the Sovereign offer, on quote. The Shared mode is included in the SOLO, TPE, BUSINESS and PROFESSIONAL plans."
     },
     "migrate": {
       "q": "Can you migrate our existing data?",

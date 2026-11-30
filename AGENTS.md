@@ -306,3 +306,11 @@ npm run format      # Prettier
 - Sign-up fields and rules: full name, work email, company, country (from the country list), optional phone (international format), password (10 to 128 characters, upper and lower case, a digit, not containing the email local part, no common fragments), confirmation, terms checkbox (unticked by default; links to the Terms of Use and the Privacy Policy), hidden honeypot. All rules live in `validators.js` and are tested by `npm run check:auth`.
 - The submitted payload carries the legal versions (`LEGAL_VERSIONS`); keep them in sync with the published legal documents.
 - Open items for Debass (marked `TODO(Debass)`): backend contract and address, post-sign-up journey, account-enumeration policy, captcha and server rate limiting, marketing consent, whether free-mail addresses are accepted, French review.
+
+## Pricing Grid V3.1 Guidelines (27 November 2026)
+
+- The Pricing page follows the pricing grid V3.1 of 27 November 2026: five plans SOLO, TPE (id `start`, displayed "TPE"), BUSINESS, PROFESSIONAL, ENTERPRISE; module quotas 4, 6, 8, 14 (`MODULES_INCLUDED` in `home-pricing.js`); additional standard module 10,000 FCFA; Industry+ Packs 50,000 FCFA, coming soon; no paid standard sector pack; 15-day free trial (`FREE_TRIAL`). The catalog and `home-pricing.js` are the single source of amounts; `npm run check:home` checks them against the grid.
+- Plan buttons are `SignUpLink` to `https://login.nelias.app/`. There is no configurator and no developer-only pricing wording on the site.
+- Never publish internal grid information (Hodi costs, storage prices, margins, WHMCS SKUs, validation remarks, internal trial parameters, onboarding/migration/training prices).
+- Open items for Debass (marked `TODO(Debass)`): the "Five plans" wording; ENTERPRISE card button; free-trial publication; renaming the plan id `start` to `tpe` with the WHMCS product; legal documents that still describe the old plans (SLA article 3 lists START; the Terms of Sale annex 1; the trial clause for the Terms of Use, Terms of Sale and DPA); French review.
+

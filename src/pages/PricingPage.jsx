@@ -3,21 +3,24 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Seo } from "@/components/common/Seo";
 import { PageHeader } from "@/components/patterns/PageHeader";
+import { SignUpLink } from "@/components/common/SignUpLink";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { pricingCatalog } from "@/data/pricing-catalog";
 import { features } from "@/config/features";
 import { track, EVENTS } from "@/lib/analytics";
 import { PlansSection } from "@/sections/pricing/PlansSection";
+import { PlanComparison } from "@/sections/pricing/PlanComparison";
+import { PrinciplesSection } from "@/sections/pricing/PrinciplesSection";
 import { ExtensionsSection } from "@/sections/pricing/ExtensionsSection";
 import { OptionalChargesSection } from "@/sections/pricing/OptionalChargesSection";
+import { PacksSection } from "@/sections/pricing/PacksSection";
 import { EnterpriseSection } from "@/sections/pricing/EnterpriseSection";
 
-// TODO(Debass): the PDF intro continues "Prices below are internal commercial V2 reference figures, not automatically approved for public publication." This internal note is intentionally NOT displayed.
-// TODO(Debass): "Compare plans" and "Optional charges" are functional labels taken from the V3 notes ("interactive plan comparison", "separate inclusions from optional charges"); the PDF has no heading text for them.
+// TODO(Debass): the title says "Five plans" (the grid has five packs); confirm the wording.
 
 /**
- * Pricing page displaying plans, extensions,
- * optional add-ons/connectors, and enterprise block.
+ * Pricing page displaying plans, comparison table, pricing principles,
+ * extensions (public only), add-ons and connectors, Industry+ packs, and enterprise.
  *
  * @returns {import("react").JSX.Element}
  */
@@ -58,17 +61,22 @@ export default function PricingPage() {
 
       {/* 1. Header */}
       <PageHeader
-        title={t("pricing:hero.title")}
-        lead={t("pricing:hero.lead")}
+        title={t("home:pricing.title")}
+        lead={t("home:pricing.introLocation")}
         tone="tint"
         spacing="md"
         className="py-12 md:py-16 lg:py-20"
         titleClassName="text-3xl sm:text-4xl md:text-5xl lg:text-[2.85rem] xl:text-[3.25rem] lg:leading-[1.1] max-w-[32ch]"
         leadClassName="mt-4 md:mt-5 text-base sm:text-lg lg:text-lead leading-relaxed max-w-2xl"
         actions={
-          <Link to="/configure" className={buttonStyles({ variant: "primary", size: "lg" })}>
-            {t("common:cta.simulatePrice")}
-          </Link>
+          <div className="flex flex-wrap items-center gap-4">
+            <SignUpLink variant="primary" size="lg" location="pricing-hero">
+              {t("common:cta.signUp")}
+            </SignUpLink>
+            <Link to="/demo" className={buttonStyles({ variant: "outline", size: "lg" })}>
+              {t("common:cta.bookDemo")}
+            </Link>
+          </div>
         }
       />
 
@@ -80,14 +88,23 @@ export default function PricingPage() {
         tone="default"
       />
 
-      {/* 3. Extensions table (rendered only when prices are public) */}
+      {/* 3. Comparison table */}
+      <PlanComparison showPrices={showPrices} tone="muted" />
+
+      {/* 4. How your price is built */}
+      <PrinciplesSection tone="default" />
+
+      {/* 5. Grow your subscription (rendered only when prices are public) */}
       {showPrices && <ExtensionsSection tone="muted" />}
 
-      {/* 4. Add-ons and connectors */}
-      <OptionalChargesSection tone={showPrices ? "default" : "muted"} />
+      {/* 6. Add-ons and connectors */}
+      <OptionalChargesSection showPrices={showPrices} tone={showPrices ? "default" : "muted"} />
 
-      {/* 5. Enterprise block */}
-      <EnterpriseSection tone={showPrices ? "muted" : "default"} />
+      {/* 7. Industry+ Packs */}
+      <PacksSection showPrices={showPrices} tone={showPrices ? "muted" : "default"} />
+
+      {/* 8. Enterprise block */}
+      <EnterpriseSection tone={showPrices ? "default" : "muted"} />
     </>
   );
 }

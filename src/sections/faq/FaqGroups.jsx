@@ -46,6 +46,7 @@ export function FaqGroups({ groups = [] }) {
       return (
         <p>
           {t("faq:items.includes.a", {
+            solo: MODULES_INCLUDED.solo,
             start: MODULES_INCLUDED.start,
             business: MODULES_INCLUDED.business,
             professional: MODULES_INCLUDED.professional,

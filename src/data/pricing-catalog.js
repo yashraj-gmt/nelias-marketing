@@ -1,6 +1,6 @@
 /**
  * @typedef {Object} Plan
- * @property {string} id - Lowercase plan identifier ("start"|"business"|"professional"|"enterprise")
+ * @property {string} id - Lowercase plan identifier ("solo"|"start"|"business"|"professional"|"enterprise")
  * @property {string} key - Plan identifier (legacy uppercase)
  * @property {number|null} monthly - Monthly price in FCFA, null = custom quote
  * @property {number|null} annual - Annual price in FCFA, null = custom quote
@@ -13,7 +13,7 @@
  * @property {boolean} [featured] - Whether this plan is visually highlighted
  */
 
-// Storage extension prices are provisional (Hodi grid not approved) and must NOT be added here. Keep approvedForPublic false until Debass approves; amounts reach the screen only when features.pricingPublic is true.
+// Storage extension prices are provisional and must NOT be added here. Keep approvedForPublic false until Debass approves; amounts reach the screen only when features.pricingPublic is true.
 // TODO(Debass): which capability areas are "standard modules" and how extra modules are billed on annual plans are to be confirmed (monthly is assumed, like other options).
 
 /**
@@ -21,8 +21,8 @@
  * never use price literals in component code.
  */
 export const pricingCatalog = Object.freeze({
-  // v3: standard-module quota and additional-module price added; Standard Sector Pack removed; Industry+ moved to V2 data
-  catalogVersion: "internal-v3",
+  // v3.1: strategic and pricing update of 27 November 2026; SOLO plan added, START renamed to TPE, 4/6/8/14 quotas, extra module 10,000 FCFA, Multi-Company add-on added.
+  catalogVersion: "v3.1-2026-11-27",
   approvedForPublic: false,
   currency: "FCFA",
   taxBasis: "excluding tax",
@@ -30,6 +30,18 @@ export const pricingCatalog = Object.freeze({
 
   /** @type {Plan[]} */
   plans: [
+    {
+      id: "solo",
+      key: "SOLO",
+      monthly: 20000,
+      annual: 200000,
+      monthlyPrice: 20000,
+      annualPrice: 200000,
+      users: 1,
+      legalEntities: 1,
+      storageGb: 10,
+      includedModules: 4,
+    },
     {
       id: "start",
       key: "START",
@@ -40,7 +52,7 @@ export const pricingCatalog = Object.freeze({
       users: 5,
       legalEntities: 1,
       storageGb: 10,
-      includedModules: 4,
+      includedModules: 6,
     },
     {
       id: "business",
@@ -53,7 +65,7 @@ export const pricingCatalog = Object.freeze({
       users: 15,
       legalEntities: 1,
       storageGb: 25,
-      includedModules: 6,
+      includedModules: 8,
     },
     {
       id: "professional",
@@ -65,7 +77,7 @@ export const pricingCatalog = Object.freeze({
       users: 40,
       legalEntities: 2,
       storageGb: 50,
-      includedModules: 8,
+      includedModules: 14,
     },
     {
       id: "enterprise",
@@ -89,7 +101,7 @@ export const plans = pricingCatalog.plans;
  * All amounts in FCFA, excluding tax, per month.
  */
 export const optionalCharges = {
-  modules: [{ id: "additional-module", rule: { kind: "fixed", amount: 15000 } }],
+  modules: [{ id: "additional-module", rule: { kind: "fixed", amount: 10000 } }],
   capacity: [
     { id: "user-1", rule: { kind: "fixed", amount: 5000 } },
     { id: "users-5", rule: { kind: "fixed", amount: 20000 } },
@@ -103,6 +115,7 @@ export const optionalCharges = {
     { id: "customer-portal-plus", rule: { kind: "fixed", amount: 15000 } },
     { id: "field-service-plus", rule: { kind: "fixed", amount: 25000 } },
     { id: "assets-maintenance-plus", rule: { kind: "fixed", amount: 25000 } },
+    { id: "multi-company", rule: { kind: "perEntity", amount: 25000 } },
     { id: "data-api-plus", rule: { kind: "fixed", amount: 25000 } },
     { id: "nelias-ai", rule: { kind: "fromPlusUsage", amount: 15000 } },
     { id: "audit-compliance", rule: { kind: "fixed", amount: 20000 } },
@@ -112,6 +125,9 @@ export const optionalCharges = {
     { id: "connector-business", rule: { kind: "range", min: 15000, max: 35000 } },
     { id: "connector-premium", rule: { kind: "from", amount: 50000 } },
     { id: "connector-custom", rule: { kind: "quote" } },
+  ],
+  sectors: [
+    { id: "industry-plus", rule: { kind: "fixed", amount: 50000 } },
   ],
 };
 

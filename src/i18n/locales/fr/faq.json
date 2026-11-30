@@ -65,7 +65,7 @@
     },
     "includes": {
       "q": "Que comprend l’abonnement\u00A0?",
-      "a": "La plateforme, le Sector Engine, un nombre de modules standard ({{start}}, {{business}} ou {{professional}} selon l’offre), les utilisateurs, le stockage et le niveau de service de l’offre."
+      "a": "La plateforme, le Sector Engine, un nombre de modules standard ({{solo}}, {{start}}, {{business}} ou {{professional}} selon l’offre), les utilisateurs, le stockage et le niveau de service de l’offre."
     },
     "moreModules": {
       "q": "Puis-je utiliser plus de modules que mon offre n’en inclut\u00A0?",
@@ -85,7 +85,7 @@
     },
     "hosted": {
       "q": "Mes données sont-elles hébergées en Côte d’Ivoire\u00A0?",
-      "a": "L’hébergement en Côte d’Ivoire est possible avec l’offre Sovereign, sur devis. Le mode Shared est inclus dans les offres START, BUSINESS et PROFESSIONAL."
+      "a": "L’hébergement en Côte d’Ivoire est possible avec l’offre Sovereign, sur devis. Le mode Shared est inclus dans les offres SOLO, TPE, BUSINESS et PROFESSIONAL."
     },
     "migrate": {
       "q": "Pouvez-vous migrer nos données existantes\u00A0?",

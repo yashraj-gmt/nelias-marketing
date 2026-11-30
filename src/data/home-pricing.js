@@ -1,20 +1,22 @@
 import { plans, optionalCharges } from "./pricing-catalog.js";
 
-// Figures of the document of 26 October 2026 that the catalog does not hold.
-// TODO(Debass): move these into pricing-catalog.js when the pricing update of 19 October 2026 is applied there.
-export const MODULES_INCLUDED = { start: 4, business: 6, professional: 8 };
-export const EXTRA_MODULE_MONTHLY = 15000;
-// TODO(Debass): move into pricing-catalog.js when the pricing update of 19 October 2026 is applied there.
-export const INDUSTRY_PACK_MONTHLY = 50000;
+// Figures of the pricing grid V3.1 of 27 November 2026.
+export const MODULES_INCLUDED = { solo: 4, start: 6, business: 8, professional: 14 };
+export const EXTRA_MODULE_MONTHLY = 10000;
+export const INDUSTRY_PACK_MONTHLY = 50000; // use the catalog amount of industry-plus when it is numeric and equal
+// TODO(Debass): the grid lists the 15-day free trial but also says its parameters are still to be validated; set show to false to hide it everywhere.
+export const FREE_TRIAL = { show: true, days: 15 };
 
 /**
  * Returns structured home pricing facts extracted from the catalog.
  *
  * @returns {{
  *   plans: {
- *     start: { monthly: number, annual: number, users: number, legalEntities: number, storageGb: number },
- *     business: { monthly: number, annual: number, users: number, legalEntities: number, storageGb: number },
- *     professional: { monthly: number, annual: number, users: number, legalEntities: number, storageGb: number }
+ *     solo: { id: string, key: string, monthly: number, annual: number, users: number, legalEntities: number, storageGb: number },
+ *     start: { id: string, key: string, monthly: number, annual: number, users: number, legalEntities: number, storageGb: number },
+ *     business: { id: string, key: string, monthly: number, annual: number, users: number, legalEntities: number, storageGb: number },
+ *     professional: { id: string, key: string, monthly: number, annual: number, users: number, legalEntities: number, storageGb: number },
+ *     enterprise: { id: string, key: string, monthly: null, annual: null, users: null, legalEntities: null, storageGb: null }
  *   },
  *   extraModule: number,
  *   extensions: {
@@ -73,9 +75,11 @@ export function getHomePricing() {
 
   return {
     plans: {
+      solo: findPlan("solo"),
       start: findPlan("start"),
       business: findPlan("business"),
       professional: findPlan("professional"),
+      enterprise: findPlan("enterprise"),
     },
     extraModule: EXTRA_MODULE_MONTHLY,
     extensions,
@@ -83,15 +87,50 @@ export function getHomePricing() {
 }
 
 /**
- * Calculates example cost for START with additional modules.
+ * Calculates extra modules cost for a plan.
+ * Professional includes all 14 modules, so extra modules cost is always 0.
  *
- * @param {number} [modules=5]
+ * @param {string} planId
+ * @param {number} modules
+ * @returns {number}
+ */
+export function extraModulesCost(planId, modules) {
+  if (planId === "professional" || planId === "enterprise") {
+    return 0;
+  }
+  const included = MODULES_INCLUDED[planId] ?? 0;
+  return EXTRA_MODULE_MONTHLY * Math.max(0, modules - included);
+}
+
+/**
+ * Composes monthly subscription price based on plan and selected options.
+ *
+ * @param {string} planId
+ * @param {Object} [options]
+ * @param {number} [options.modules]
+ * @param {number} [options.packs5]
+ * @param {boolean} [options.customerPortal]
+ * @returns {number}
+ */
+export function composeMonthly(planId, { modules, packs5 = 0, customerPortal = false } = {}) {
+  const plan = plans.find((p) => p.id === planId);
+  const base = plan?.monthly ?? 0;
+  const extraMod = modules !== undefined ? extraModulesCost(planId, modules) : 0;
+  const pack5Price = optionalCharges.capacity?.find((c) => c.id === "users-5")?.rule?.amount ?? 20000;
+  const portalPrice = optionalCharges.addOns?.find((a) => a.id === "customer-portal-plus")?.rule?.amount ?? 15000;
+  return base + extraMod + (packs5 * pack5Price) + (customerPortal ? portalPrice : 0);
+}
+
+/**
+ * Legacy helper for TPE (START) example calculation.
+ *
+ * @param {number} [modules=7]
  * @returns {{ base: number, extra: number, total: number }}
  */
-export function exampleStart(modules = 5) {
+export function exampleStart(modules = 7) {
   const startPlan = plans.find((p) => p.id === "start");
   const base = startPlan?.monthly ?? 49000;
-  const extra = Math.max(0, modules - MODULES_INCLUDED.start) * EXTRA_MODULE_MONTHLY;
+  const extra = extraModulesCost("start", modules);
   return {
     base,
     extra,

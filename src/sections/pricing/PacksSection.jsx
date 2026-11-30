@@ -5,6 +5,7 @@ import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { Badge } from "@/components/ui/Badge";
 import { DataTable } from "@/components/patterns/DataTable";
+import { CtaLink } from "@/components/common/CtaLink";
 import { useFormat } from "@/hooks/useFormat";
 import { getHomePricing } from "@/data/home-pricing";
 
@@ -15,7 +16,7 @@ const PACK_IDS = ["immo", "courtage", "pharma", "chantier", "services"];
 
 /**
  * Sector configurations and Industry+ Packs section.
- * Explains base sector engine inclusion and previews planned industry packs in a clear, easy-to-understand layout.
+ * Explains base sector engine inclusion and previews planned industry packs.
  *
  * @param {Object} props
  * @param {boolean} props.showPrices
@@ -43,7 +44,7 @@ export function PacksSection({ showPrices, tone = "default" }) {
     <Section tone={tone} spacing="md" className="py-12 md:py-16">
       <Container>
         <Reveal>
-          {/* 1. Sector configurations included (clear, intuitive reassurance card) */}
+          {/* 1. Sector configurations included */}
           <div className="rounded-2xl border border-line bg-surface-raised p-6 shadow-xs sm:p-8">
             <div className="flex items-start gap-4">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface-tint text-accent">
@@ -92,6 +93,12 @@ export function PacksSection({ showPrices, tone = "default" }) {
               rows={rows}
               minWidth="min-w-[32rem]"
             />
+
+            <div className="mt-6">
+              <CtaLink to="/contact" variant="outline" size="md" location="pricing-packs">
+                {t("pricing:packs.notify")}
+              </CtaLink>
+            </div>
           </div>
         </Reveal>
       </Container>

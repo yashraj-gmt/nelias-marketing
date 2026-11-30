@@ -21,7 +21,7 @@
   },
   "modules": {
     "title": "14 modules, composez le vôtre",
-    "intro": "Chaque offre inclut un certain nombre de modules standard\u00A0: {{start}} avec START, {{business}} avec BUSINESS, {{professional}} avec PROFESSIONAL. Le Sector Engine recommande une sélection adaptée à votre activité. Vous pouvez l’ajuster librement parmi les modules compatibles. Le socle technique (Core) n’est pas comptabilisé dans ce nombre.",
+    "intro": "Chaque offre inclut un certain nombre de modules standard\u00A0: {{solo}} avec SOLO, {{start}} avec TPE, {{business}} avec BUSINESS, {{professional}} avec PROFESSIONAL. Le Sector Engine recommande une sélection adaptée à votre activité. Vous pouvez l’ajuster librement parmi les modules compatibles. Le socle technique (Core) n’est pas comptabilisé dans ce nombre.",
     "families": {
       "customerRelations": "Relation client",
       "operations": "Opérations",
@@ -60,12 +60,13 @@
     }
   },
   "pricing": {
-    "title": "Quatre offres, la bonne capacité",
+    "title": "Cinq offres, la bonne capacité",
     "introPrices": "Prix publics en FCFA, hors taxes.",
     "introLocation": "Aucun prix n’est calculé par bureau, magasin ou entrepôt\u00A0: l’implantation de vos équipes n’est pas un critère de prix.",
     "table": {
       "plans": {
-        "start": "START",
+        "solo": "SOLO",
+        "start": "TPE",
         "business": "BUSINESS",
         "professional": "PROFESSIONAL",
         "enterprise": "ENTERPRISE"
@@ -82,17 +83,20 @@
         "level": "Niveau de service"
       },
       "for": {
-        "start": "Très petites et petites entreprises",
+        "solo": "Solo-preneurs, coachs et entrepreneurs travaillant seuls",
+        "start": "Très petites entreprises",
         "business": "PME",
         "professional": "Entreprises structurées",
         "enterprise": "Grandes entreprises, groupes"
       },
+      "custom": "Sur mesure",
       "onQuote": "Sur devis",
       "asNeeded": "Selon les besoins",
       "multiEntity": "Multi-entités",
       "sizedToNeed": "Dimensionné selon le besoin",
       "included": "Inclus",
       "levels": {
+        "solo": "Standard",
         "start": "Standard",
         "business": "Standard+",
         "professional": "Prioritaire",

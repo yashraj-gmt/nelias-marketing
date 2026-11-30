@@ -21,7 +21,7 @@
   },
   "modules": {
     "title": "14 modules, build your own",
-    "intro": "Each plan includes a number of standard modules: {{start}} with START, {{business}} with BUSINESS, {{professional}} with PROFESSIONAL. The Sector Engine recommends a selection for your business. You can adjust it freely among the compatible modules. The technical Core does not count towards this number.",
+    "intro": "Each plan includes a number of standard modules: {{solo}} with SOLO, {{start}} with TPE, {{business}} with BUSINESS, {{professional}} with PROFESSIONAL. The Sector Engine recommends a selection for your business. You can adjust it freely among the compatible modules. The technical Core does not count towards this number.",
     "families": {
       "customerRelations": "Customer relations",
       "operations": "Operations",
@@ -60,12 +60,13 @@
     }
   },
   "pricing": {
-    "title": "Four plans, the right capacity",
+    "title": "Five plans, the right capacity",
     "introPrices": "Public prices in FCFA, excluding VAT.",
     "introLocation": "No price is calculated per office, store or warehouse: the location of your teams is not a pricing criterion.",
     "table": {
       "plans": {
-        "start": "START",
+        "solo": "SOLO",
+        "start": "TPE",
         "business": "BUSINESS",
         "professional": "PROFESSIONAL",
         "enterprise": "ENTERPRISE"
@@ -82,17 +83,20 @@
         "level": "Service level"
       },
       "for": {
-        "start": "Very small and small businesses",
+        "solo": "Solopreneurs, coaches and entrepreneurs working alone",
+        "start": "Very small businesses",
         "business": "SMEs",
         "professional": "Structured companies",
         "enterprise": "Large companies, groups"
       },
+      "custom": "Custom",
       "onQuote": "On quote",
       "asNeeded": "As needed",
       "multiEntity": "Multi-entity",
       "sizedToNeed": "Sized to need",
       "included": "Included",
       "levels": {
+        "solo": "Standard",
         "start": "Standard",
         "business": "Standard+",
         "professional": "Priority",

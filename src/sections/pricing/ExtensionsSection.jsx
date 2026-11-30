@@ -13,22 +13,28 @@ import { Section } from "@/components/ui/Section";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { Badge } from "@/components/ui/Badge";
+import { DataTable } from "@/components/patterns/DataTable";
 import { useFormat } from "@/hooks/useFormat";
-import { getHomePricing, exampleStart } from "@/data/home-pricing";
+import {
+  getHomePricing,
+  MODULES_INCLUDED,
+  extraModulesCost,
+  composeMonthly,
+} from "@/data/home-pricing";
 
 /**
- * Extensions pricing section displaying modular capacity and feature add-ons.
+ * Extensions pricing section displaying modular capacity, visual calculation card,
+ * and realistic composition examples.
  * Shown only when features.pricingPublic is enabled.
  *
  * @param {Object} props
- * @param {"default"|"muted"} [props.tone="default"]
+ * @param {"default"|"muted"} [props.tone="muted"]
  * @returns {import("react").JSX.Element}
  */
-export function ExtensionsSection({ tone = "default" }) {
+export function ExtensionsSection({ tone = "muted" }) {
   const { t } = useTranslation();
   const { lng, formatNumber, formatFcfa } = useFormat();
   const { extensions, plans } = getHomePricing();
-  const ex = exampleStart(5);
 
   const extensionItems = [
     {
@@ -101,6 +107,48 @@ export function ExtensionsSection({ tone = "default" }) {
     },
   ];
 
+  // Calculations for visual card and examples
+  const tpeBase = plans.start?.monthly ?? 49000;
+  const extra1Mod = extraModulesCost("start", 7);
+  const tpeTotal7 = composeMonthly("start", { modules: 7 });
+  const businessTotal9 = composeMonthly("business", { modules: 9 });
+
+  const examplesHead = [
+    t("pricing:examples.head.profile"),
+    t("pricing:examples.head.composition"),
+    t("pricing:examples.head.total"),
+  ];
+
+  const examplesRows = [
+    [
+      t("pricing:examples.items.solo.profile"),
+      t("pricing:examples.items.solo.composition"),
+      formatFcfa(composeMonthly("solo"), lng),
+    ],
+    [
+      t("pricing:examples.items.tpe.profile"),
+      t("pricing:examples.items.tpe.composition"),
+      formatFcfa(composeMonthly("start"), lng),
+    ],
+    [
+      t("pricing:examples.items.sme.profile"),
+      t("pricing:examples.items.sme.composition"),
+      formatFcfa(composeMonthly("business", { packs5: 1 }), lng),
+    ],
+    [
+      t("pricing:examples.items.pharmacy.profile"),
+      t("pricing:examples.items.pharmacy.composition"),
+      formatFcfa(composeMonthly("business", { customerPortal: true }), lng),
+    ],
+    [
+      t("pricing:examples.items.multi.profile"),
+      t("pricing:examples.items.multi.composition"),
+      formatFcfa(composeMonthly("professional"), lng),
+    ],
+  ];
+
+  const planTpeName = t("home:pricing.table.plans.start");
+
   return (
     <Section tone={tone} spacing="md" className="py-12 md:py-16">
       <Container>
@@ -150,6 +198,11 @@ export function ExtensionsSection({ tone = "default" }) {
                   );
                 })}
               </ul>
+
+              {/* Note under extension table */}
+              <div className="border-t border-line bg-surface-muted/30 px-5 py-3 text-xs text-fg-muted">
+                {t("pricing:grow.professionalNote")}
+              </div>
             </div>
 
             {/* Right: Dynamic Calculation & Transparency Showcase (5 cols on lg) */}
@@ -166,50 +219,78 @@ export function ExtensionsSection({ tone = "default" }) {
                 </div>
 
                 <h3 className="font-display text-lg font-bold text-heading">
-                  {plans.start ? t("home:pricing.table.plans.start") : "START"} + 1{" "}
-                  {t("home:pricing.table.rows.modules")}
+                  {planTpeName} + 1 {t("home:pricing.table.rows.modules")}
                 </h3>
 
                 {/* Math breakdown pills */}
                 <div className="mt-4 flex flex-wrap items-center gap-2 text-xs sm:text-sm">
                   <div className="rounded-lg border border-line bg-surface-muted/60 px-3 py-2 text-center">
-                    <span className="block text-[11px] text-fg-muted">START (4 mod.)</span>
+                    <span className="block text-[11px] text-fg-muted">
+                      {planTpeName} ({MODULES_INCLUDED.start} mod.)
+                    </span>
                     <strong className="font-semibold text-heading tabular-nums">
-                      {formatNumber(ex.base, lng)}
+                      {formatNumber(tpeBase, lng)}
                     </strong>
                   </div>
                   <span className="font-bold text-fg-muted">+</span>
                   <div className="rounded-lg border border-accent/30 bg-surface-tint px-3 py-2 text-center">
                     <span className="block text-[11px] text-accent">+1 mod.</span>
                     <strong className="font-semibold text-accent tabular-nums">
-                      {formatNumber(ex.extra, lng)}
+                      {formatNumber(extra1Mod, lng)}
                     </strong>
                   </div>
                   <span className="font-bold text-fg-muted">=</span>
                   <div className="rounded-lg border-2 border-accent bg-accent/10 px-3.5 py-2 text-center">
                     <span className="block text-[11px] font-medium text-heading">Total / mo</span>
-                    <strong className="text-sm font-bold text-accent tabular-nums sm:text-base">
-                      {formatFcfa(ex.total, lng)}
+                    <strong className="text-sm font-bold text-accent tabular-nums sm:text-base whitespace-nowrap">
+                      {formatFcfa(tpeTotal7, lng)}
                     </strong>
                   </div>
                 </div>
 
-                {/* Full Explanation Note */}
-                <p className="mt-5 text-xs leading-relaxed text-fg-muted sm:text-sm">
-                  {t("pricing:grow.example", {
-                    base: formatNumber(ex.base, lng),
-                    extra: formatNumber(ex.extra, lng),
-                    total: formatFcfa(ex.total, lng),
-                  })}
-                </p>
+                {/* Explanations */}
+                <div className="mt-5 space-y-2 text-xs leading-relaxed text-fg-muted sm:text-sm">
+                  <p>
+                    {t("pricing:grow.example1", {
+                      base: formatNumber(tpeBase, lng),
+                      extra: formatNumber(extra1Mod, lng),
+                      total: formatFcfa(tpeTotal7, lng),
+                    })}
+                  </p>
+                  <p>
+                    {t("pricing:grow.example2", {
+                      total: formatFcfa(businessTotal9, lng),
+                    })}
+                  </p>
+                  <p>{t("pricing:grow.usersRule")}</p>
+                </div>
               </div>
 
-              {/* Legal & Project Consultation Callout */}
+              {/* Legal Note */}
               <div className="flex items-start gap-3 rounded-xl border border-line/70 bg-surface-muted/40 p-4 text-xs text-fg-muted">
                 <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
                 <p className="leading-relaxed">{t("home:pricing.legal")}</p>
               </div>
             </div>
+          </div>
+
+          {/* 7.7 Examples of pricing composition */}
+          <div className="mt-14">
+            <div className="mb-6">
+              <h3
+                id="examples-heading"
+                className="font-display text-xl font-bold tracking-tight text-heading sm:text-2xl"
+              >
+                {t("pricing:examples.title")}
+              </h3>
+            </div>
+
+            <DataTable
+              labelledBy="examples-heading"
+              head={examplesHead}
+              rows={examplesRows}
+              minWidth="min-w-[36rem]"
+            />
           </div>
         </Reveal>
       </Container>

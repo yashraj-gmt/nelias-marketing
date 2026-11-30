@@ -1,7 +1,7 @@
 /**
  * check-home-content.mjs
- * Validates Home page pricing parity, module rules, absence of hard-coded FCFA amounts,
- * and key parity between en/home.json and fr/home.json.
+ * Validates Home & Pricing page parity, module rules, absence of hard-coded FCFA amounts,
+ * key parity between en and fr namespaces, and absence of internal grid notes.
  *
  * Usage: node scripts/check-home-content.mjs
  */
@@ -13,8 +13,12 @@ import {
   getHomePricing,
   MODULES_INCLUDED,
   EXTRA_MODULE_MONTHLY,
+  INDUSTRY_PACK_MONTHLY,
+  extraModulesCost,
+  composeMonthly,
   exampleStart,
 } from "../src/data/home-pricing.js";
+import { optionalCharges } from "../src/data/pricing-catalog.js";
 
 const __dirname = fileURLToPath(new URL(".", import.meta.url));
 const projectRoot = join(__dirname, "..");
@@ -32,10 +36,17 @@ function fail(msg) {
 
 console.log("=== CHECK HOME CONTENT SUITE ===\n");
 
-// 1. Assert catalog figures equal the figures of the document of 26 October 2026
-console.log("--- 1. Document Figure Comparison ---");
-// Figures of the document of 26 October 2026
+// 1. Assert catalog figures equal the figures of the pricing grid V3.1 of 27 November 2026
+console.log("--- 1. Pricing Grid V3.1 Figure Comparison ---");
+// figures of the pricing grid V3.1 of 27 November 2026
 const expectedDocumentFigures = {
+  solo: {
+    monthly: 20000,
+    annual: 200000,
+    users: 1,
+    legalEntities: 1,
+    storageGb: 10,
+  },
   start: {
     monthly: 49000,
     annual: 490000,
@@ -61,7 +72,7 @@ const expectedDocumentFigures = {
 
 const homePricing = getHomePricing();
 
-for (const planId of ["start", "business", "professional"]) {
+for (const planId of ["solo", "start", "business", "professional"]) {
   const actual = homePricing.plans[planId];
   const expected = expectedDocumentFigures[planId];
 
@@ -77,8 +88,8 @@ for (const planId of ["start", "business", "professional"]) {
 }
 
 // Check that each annual plan price equals 10 × its monthly price
-// Figures of the document of 26 October 2026
-for (const planId of ["start", "business", "professional"]) {
+// figures of the pricing grid V3.1 of 27 November 2026
+for (const planId of ["solo", "start", "business", "professional"]) {
   const p = homePricing.plans[planId];
   if (p.annual === p.monthly * 10) {
     ok(
@@ -91,27 +102,41 @@ for (const planId of ["start", "business", "professional"]) {
   }
 }
 
-// 2. Assert MODULES_INCLUDED is 4, 6, 8 and extra module is 15000
+// 2. Assert MODULES_INCLUDED is 4, 6, 8, 14 and extra module is 10000
 console.log("\n--- 2. Modules Included & Extra Module ---");
-// Figures of the document of 26 October 2026
+// figures of the pricing grid V3.1 of 27 November 2026
 if (
-  MODULES_INCLUDED.start === 4 &&
-  MODULES_INCLUDED.business === 6 &&
-  MODULES_INCLUDED.professional === 8
+  MODULES_INCLUDED.solo === 4 &&
+  MODULES_INCLUDED.start === 6 &&
+  MODULES_INCLUDED.business === 8 &&
+  MODULES_INCLUDED.professional === 14
 ) {
-  ok("MODULES_INCLUDED matches { start: 4, business: 6, professional: 8 }");
+  ok("MODULES_INCLUDED matches { solo: 4, start: 6, business: 8, professional: 14 }");
 } else {
   fail(`MODULES_INCLUDED mismatch: ${JSON.stringify(MODULES_INCLUDED)}`);
 }
 
-if (EXTRA_MODULE_MONTHLY === 15000) {
-  ok("EXTRA_MODULE_MONTHLY equals 15,000 FCFA");
+if (EXTRA_MODULE_MONTHLY === 10000) {
+  ok("EXTRA_MODULE_MONTHLY equals 10,000 FCFA");
 } else {
-  fail(`EXTRA_MODULE_MONTHLY expected 15000, got ${EXTRA_MODULE_MONTHLY}`);
+  fail(`EXTRA_MODULE_MONTHLY expected 10000, got ${EXTRA_MODULE_MONTHLY}`);
 }
 
 // Check catalog extension amounts equal 5000, 20000, 35000, 25000, industryPack = 50000
-// Figures of the document of 26 October 2026
+// figures of the pricing grid V3.1 of 27 November 2026
+if (INDUSTRY_PACK_MONTHLY === 50000) {
+  ok("INDUSTRY_PACK_MONTHLY equals 50,000 FCFA");
+} else {
+  fail(`INDUSTRY_PACK_MONTHLY expected 50000, got ${INDUSTRY_PACK_MONTHLY}`);
+}
+
+const exStart = exampleStart(7);
+if (exStart.total === 59000) {
+  ok(`exampleStart(7) returns total 59,000`);
+} else {
+  fail(`exampleStart(7) expected 59000, got ${exStart.total}`);
+}
+
 const expectedExtensions = {
   user1: 5000,
   users5: 20000,
@@ -128,12 +153,72 @@ for (const [key, expectedVal] of Object.entries(expectedExtensions)) {
   }
 }
 
-// Check exampleStart(5) gives 49000, 15000, 64000
-const ex5 = exampleStart(5);
-if (ex5.base === 49000 && ex5.extra === 15000 && ex5.total === 64000) {
-  ok("exampleStart(5) returns { base: 49000, extra: 15000, total: 64000 }");
+// Check add-ons and connectors from 6.1
+console.log("\n--- 2b. Add-ons & Connectors Rules ---");
+const multiCompany = optionalCharges.addOns.find((a) => a.id === "multi-company");
+if (multiCompany && multiCompany.rule.kind === "perEntity" && multiCompany.rule.amount === 25000) {
+  ok("Add-on multi-company matches perEntity 25,000 FCFA");
 } else {
-  fail(`exampleStart(5) mismatch: ${JSON.stringify(ex5)}`);
+  fail(`Add-on multi-company invalid: ${JSON.stringify(multiCompany)}`);
+}
+
+const neliasAi = optionalCharges.addOns.find((a) => a.id === "nelias-ai");
+if (neliasAi && neliasAi.rule.kind === "fromPlusUsage" && neliasAi.rule.amount === 15000) {
+  ok("Add-on nelias-ai matches fromPlusUsage 15,000 FCFA");
+} else {
+  fail(`Add-on nelias-ai invalid: ${JSON.stringify(neliasAi)}`);
+}
+
+// Check computed examples from the data
+console.log("\n--- 2c. Computed Examples ---");
+const tpeEx7 = composeMonthly("start", { modules: 7 });
+if (tpeEx7 === 59000) {
+  ok(`TPE with 7 modules = ${tpeEx7} (matches expected 59,000)`);
+} else {
+  fail(`TPE with 7 modules: expected 59000, got ${tpeEx7}`);
+}
+
+const bizEx9 = composeMonthly("business", { modules: 9 });
+if (bizEx9 === 139000) {
+  ok(`BUSINESS with 9 modules = ${bizEx9} (matches expected 139,000)`);
+} else {
+  fail(`BUSINESS with 9 modules: expected 139000, got ${bizEx9}`);
+}
+
+const soloEx = composeMonthly("solo");
+if (soloEx === 20000) {
+  ok(`SOLO example = ${soloEx} (matches expected 20,000)`);
+} else {
+  fail(`SOLO example: expected 20000, got ${soloEx}`);
+}
+
+const tpeEx = composeMonthly("start");
+if (tpeEx === 49000) {
+  ok(`TPE example = ${tpeEx} (matches expected 49,000)`);
+} else {
+  fail(`TPE example: expected 49000, got ${tpeEx}`);
+}
+
+const smeEx = composeMonthly("business", { packs5: 1 });
+if (smeEx === 149000) {
+  ok(`Distribution SME example = ${smeEx} (matches expected 149,000)`);
+} else {
+  fail(`Distribution SME example: expected 149000, got ${smeEx}`);
+}
+
+const pharmaEx = composeMonthly("business", { customerPortal: true });
+if (pharmaEx === 144000) {
+  ok(`Pharmacy example = ${pharmaEx} (matches expected 144,000)`);
+} else {
+  fail(`Pharmacy example: expected 144000, got ${pharmaEx}`);
+}
+
+const proEx = composeMonthly("professional");
+const proExtra16 = extraModulesCost("professional", 16);
+if (proEx === 249000 && proExtra16 === 0) {
+  ok(`PROFESSIONAL example = ${proEx} (no extra module billable, got ${proExtra16})`);
+} else {
+  fail(`PROFESSIONAL example expected 249000 and 0 extra, got ${proEx} and ${proExtra16}`);
 }
 
 // 3. Scan src/sections/home/**/*.jsx, src/sections/pricing/**/*.jsx, src/pages/PricingPage.jsx,
@@ -271,6 +356,47 @@ checkKeyParity(
   join(projectRoot, "src", "i18n", "locales", "fr", "industries.json"),
   "industries.json",
 );
+
+// 5. Deliberate absence of internal grid notes and legacy pricing wording
+console.log("\n--- 5. Deliberate Absence of Internal Grid Information & Legacy Wording ---");
+const forbiddenPhrases = [
+  "Internal V2",
+  "for developers",
+  "Simulate my price",
+  "Configure My NELIAS",
+  "Hodi cost",
+  "WHMCS",
+  "Rahul",
+  "\\bmargin\\b",
+];
+
+const pricingSourcesToScan = [
+  join(projectRoot, "src", "pages", "PricingPage.jsx"),
+  ...pricingJsxFiles,
+  join(projectRoot, "src", "data", "pricing-catalog.js"),
+  join(projectRoot, "src", "data", "home-pricing.js"),
+  join(projectRoot, "src", "data", "plan-features.js"),
+  join(projectRoot, "src", "i18n", "locales", "en", "pricing.json"),
+  join(projectRoot, "src", "i18n", "locales", "fr", "pricing.json"),
+];
+
+for (const file of pricingSourcesToScan) {
+  try {
+    const content = readFileSync(file, "utf-8");
+    const rel = file.replace(projectRoot, "").replace(/^[\\/]/, "");
+    for (const phrase of forbiddenPhrases) {
+      const regex = phrase.startsWith("\\b")
+        ? new RegExp(phrase, "i")
+        : new RegExp(phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+      if (regex.test(content)) {
+        fail(`Found forbidden phrase "${phrase}" in ${rel}`);
+      }
+    }
+  } catch (err) {
+    fail(`Could not scan ${file} for forbidden phrases: ${err.message}`);
+  }
+}
+ok("All pricing sources are free of internal grid notes and legacy wording");
 
 console.log("\n================================");
 if (failures > 0) {

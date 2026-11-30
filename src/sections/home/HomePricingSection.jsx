@@ -36,8 +36,26 @@ export function HomePricingSection() {
   const pricing = getHomePricing();
   const showPrices = features.pricingPublic;
 
-  // 4 Plan cards configuration
+  // 5 Plan cards configuration
   const planCards = [
+    {
+      id: "solo",
+      featured: false,
+      name: t("home:pricing.table.plans.solo"),
+      audience: t("home:pricing.table.for.solo"),
+      price: billing === "annual" ? pricing.plans.solo.annual : pricing.plans.solo.monthly,
+      customPrice: null,
+      modules: String(MODULES_INCLUDED.solo),
+      users: formatNumber(pricing.plans.solo.users),
+      entities: formatNumber(pricing.plans.solo.legalEntities),
+      storage: t("pricing:page.storageValue", { value: pricing.plans.solo.storageGb }),
+      engine: t("home:pricing.table.included"),
+      level: t("home:pricing.table.levels.solo"),
+      cta: t("common:cta.configure"),
+      href: site.signUpUrl,
+      isExternal: !site.signUpUrl.startsWith("/"),
+      buttonVariant: "outline",
+    },
     {
       id: "start",
       featured: false,
@@ -103,7 +121,7 @@ export function HomePricingSection() {
       audience: t("home:pricing.table.for.enterprise"),
       price: null,
       customPrice: t("home:pricing.table.onQuote"),
-      modules: t("home:pricing.table.asNeeded"),
+      modules: t("home:pricing.table.custom"),
       users: t("home:pricing.table.asNeeded"),
       entities: t("home:pricing.table.multiEntity"),
       storage: t("home:pricing.table.sizedToNeed"),
@@ -118,7 +136,7 @@ export function HomePricingSection() {
 
   return (
     <Section id="pricing" tone="default" spacing="lg" aria-labelledby="pricing-heading">
-      <Container>
+      <Container width="wide">
         <Reveal>
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-3xl">
@@ -159,14 +177,14 @@ export function HomePricingSection() {
           </div>
         </Reveal>
 
-        {/* 4 Plan Cards Grid */}
+        {/* 5 Plan Cards Grid */}
         <Reveal>
-          <div className="mt-10 grid items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             {planCards.map((plan) => (
               <div
                 key={plan.id}
                 className={cn(
-                  "relative flex flex-col justify-between rounded-2xl bg-surface-raised p-6 shadow-xs transition-all duration-200 hover:shadow-card",
+                  "relative flex flex-col justify-between rounded-2xl bg-surface-raised p-4 sm:p-5 xl:p-4 2xl:p-5 shadow-xs transition-all duration-200 hover:shadow-card",
                   plan.featured
                     ? "border-2 border-accent ring-1 ring-accent/30"
                     : "border border-line hover:border-line-strong",
@@ -195,7 +213,7 @@ export function HomePricingSection() {
                     {showPrices ? (
                       plan.price !== null ? (
                         <div>
-                          <div className="font-display text-2xl font-bold tracking-tight text-heading sm:text-3xl">
+                          <div className="font-display text-xl font-bold tracking-tight text-heading tabular-nums sm:text-2xl xl:text-[1.35rem] 2xl:text-2xl whitespace-nowrap">
                             {formatFcfa(plan.price)}
                           </div>
                           <p className="mt-1 text-xs text-fg-subtle">
@@ -207,7 +225,7 @@ export function HomePricingSection() {
                         </div>
                       ) : (
                         <div>
-                          <div className="font-display text-2xl font-bold text-heading">
+                          <div className="font-display text-xl font-bold text-heading sm:text-2xl xl:text-xl 2xl:text-2xl whitespace-nowrap">
                             {plan.customPrice}
                           </div>
                           <p className="mt-1 text-xs text-fg-subtle">

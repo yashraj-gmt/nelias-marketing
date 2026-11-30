@@ -4,7 +4,7 @@ import { formatNumber, formatFcfa } from "@/lib/format";
  * Returns the localized description string for a price rule.
  *
  * @param {Object} rule
- * @param {string} rule.kind - One of "fixed"|"from"|"fromPlusUsage"|"range"|"includedOr"|"quote"
+ * @param {string} rule.kind - One of "fixed"|"from"|"fromPlusUsage"|"range"|"includedOr"|"quote"|"perEntity"
  * @param {number} [rule.amount]
  * @param {number} [rule.min]
  * @param {number} [rule.max]
@@ -18,6 +18,10 @@ export function describeRule(rule, t, lng = "en") {
   switch (rule.kind) {
     case "fixed":
       return t("pricing:optional.price.fixed", {
+        amount: formatFcfa(rule.amount, lng),
+      });
+    case "perEntity":
+      return t("pricing:optional.price.perEntity", {
         amount: formatFcfa(rule.amount, lng),
       });
     case "from":
