@@ -1,12 +1,12 @@
 import { LegalPage } from "@/sections/legal/LegalPage.jsx";
 
+// TODO(Debass): the official French text of version 2.0 has not been supplied. The French page still shows the previous version (1.1) while the English notice says the French version prevails. Do not publish this English version until the French text is supplied or Debass decides otherwise.
 // TODO(Debass): the SEO title and description are derived from the document header; no approved SEO text exists for legal pages.
-// TODO(Debass): the SLA references the Terms of Sale (articles 11 and 14). They appear as plain text; add a link when those pages are linked from here. The Terms of Use and Terms of Sale pages should link to this SLA.
-// TODO(Debass): the service levels by plan (START Standard, BUSINESS Standard+, PROFESSIONAL Priority, ENTERPRISE per quote), the 99.5% availability objective, the support hours (Monday to Friday, 8 a.m. to 6 p.m., Abidjan time) and the first-response times must stay consistent with the pricing page, the plan comparison and the FAQ. Confirm.
-// TODO(Debass): article 4 describes hosting and a disaster recovery plan (Hodi in Grand-Bassam, Johannesburg, CRMPUNCH support). Keep it consistent with the Terms of Use (article 10), the DPA (article 6, annex 2), the Privacy Policy (article 5) and the marketing FAQ.
-// TODO(Debass): the French text uses a normal space in "99,5 %", "3 h 36", "8 h à 18 h" and "24 h/24" (as published); frenchSpacing only handles : ; ? ! and « ». Decide whether the helper should also keep "%" and "h" attached to their numbers; until then a line may break there.
-// TODO(Debass): articles 5 and 7 rely on monitoring, support channels in the customer area and ticketing from the portal. Confirm these exist and match what the SLA states.
-// TODO(Debass): legal review of articles 5 (availability), 6 (exclusions), 9 (no RTO/RPO guarantee) and 11 (no automatic credits) before publication.
+// TODO(Debass): this document refers to the Terms of Sale and Subscription (articles 11, 15, 16), the ToU and the DPA. The Terms of Sale and Subscription page was removed from the website (the text is kept in cgv.json, not rendered); decide where it is published or whether the references change. Cross-references appear as plain text.
+// TODO(Debass): article 4 states the hosting architecture as at the date of the SLA (Hodi, Grand-Bassam, DRP in Johannesburg, CRMPUNCH). Keep it consistent with the Terms of Use (article 13), the DPA (article 7 and annex C), the Privacy Policy (article 7), the Home page and the FAQ answer on hosting.
+// TODO(Debass): article 3 lists the service levels by plan (START Standard, BUSINESS Standard+, PROFESSIONAL Priority, ENTERPRISE per quote). Keep it consistent with the service-level row of the Pricing page.
+// TODO(Debass): articles 8 and annex A mention a support portal or form "where activated" and the channel contact@nelias.app. Confirm which channels really exist.
+// TODO(Debass): annex C contains a signature block (handwritten or electronic signature) next to the portal acceptance. It is shown as published; confirm how it is used on the website.
 
 /**
  * Service Level Agreement (SLA) legal document page.

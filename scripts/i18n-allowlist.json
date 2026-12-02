@@ -44,5 +44,11 @@
     "dpa.meta.notice",
     "privacy.meta.notice",
     "sla.meta.notice"
+  ],
+  "pendingFrench": [
+    "sla",
+    "dpa",
+    "terms",
+    "privacy"
   ]
 }

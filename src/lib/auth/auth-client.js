@@ -6,8 +6,8 @@ import {
 } from "./validators";
 
 export const LEGAL_VERSIONS = Object.freeze({
-  terms: "1.1",
-  privacy: "1.1",
+  terms: "5.0",
+  privacy: "5.0",
 });
 
 /**

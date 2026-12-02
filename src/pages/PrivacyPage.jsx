@@ -1,12 +1,12 @@
 import { LegalPage } from "@/sections/legal/LegalPage.jsx";
 
+// TODO(Debass): the official French text of version 5.0 has not been supplied. The French page still shows the previous version (1.1) while the English notice says the French version prevails. Do not publish this English version until the French text is supplied or Debass decides otherwise.
 // TODO(Debass): the SEO title and description are derived from the document header; no approved SEO text exists for legal pages.
-// TODO(Debass): the Privacy Policy references the DPA (articles 1 and 9). It appears as plain text; add a link when the DPA page is linked from here. The other legal pages should link to this policy.
-// TODO(Debass): article 5 states hosting facts definitively (Hodi in Grand-Bassam, recovery site in Johannesburg, copies remain in Africa). Keep it consistent with the DPA (article 6, annex 2), the Terms of Use (article 10) and the marketing FAQ.
-// TODO(Debass): article 8 says non-essential cookies and optional marketing are subject to separate choices and that consent can be withdrawn through mechanisms provided. Confirm the site actually provides these (cookie consent, analytics, newsletter or marketing forms) and that mandatory form fields are indicated, as article 3 states.
-// TODO(Debass): confirm the retention periods in article 3 (3 years, 12 months, 30 days) match real practice and the DPA return period; article 2 mentions payments by a specialised provider and article 4 other providers "where actually activated": confirm which providers are in use.
-// TODO(Debass): two contact addresses appear (info@debasstechnologies.com and contact@nelias.app, article 7 and 10). Confirm this is intentional.
-// TODO(Debass): legal review of articles 3 (legal bases and retention), 7 (rights, Ivorian law no. 2013-450, ARTCI) and 8 (cookies and marketing) before publication.
+// TODO(Debass): this document refers to the DPA and, indirectly, the Terms of Sale. The Terms of Sale and Subscription page was removed from the website (the text is kept in cgv.json, not rendered); decide where it is published or whether the references change. Cross-references appear as plain text.
+// TODO(Debass): articles 1 and 3 mention the configurator, but the configurator page no longer exists on the website. Decide whether the official text is amended in a later version or the configurator returns.
+// TODO(Debass): article 11 says an optional, unticked marketing-consent box is offered separately. The Sign Up page currently has no such box. Add it or adjust the policy.
+// TODO(Debass): article 12 refers to a choice panel for optional cookies and audience-measurement trackers where the law requires. Confirm the website has one (or uses no optional trackers).
+// TODO(Debass): article 8 (retention periods) and article 7 (hosting) must match real practice and the DPA, SLA and Terms of Use.
 
 /**
  * Privacy Policy legal document page.

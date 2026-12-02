@@ -23,38 +23,115 @@ const localesDir = join(projectRoot, "src", "i18n", "locales");
 
 const LEGAL_NAMESPACES = ["terms", "cgv", "dpa", "privacy", "sla"];
 const expected = {
-  terms: 15,
+  terms: 18,
   cgv: 19,
-  dpa: 15,
-  privacy: 10,
-  sla: 14,
+  dpa: 20,
+  privacy: 16,
+  sla: 19,
 };
 const lists = {
-  terms: { 6: 5 },
+  terms: { 6: 7 },
   cgv: { 19: 5 },
-  dpa: { 14: 5 },
+  dpa: { 17: 9 },
   privacy: {},
   sla: {},
 };
 const tables = {
   dpa: {
-    12: { cols: 2, rows: 5 },
-    13: { cols: 2, rows: 2 },
+    16: { cols: 2, rows: 7 },
+    18: { cols: 2, rows: 3 },
+    20: { cols: 2, rows: 2 },
   },
   privacy: {
-    3: { cols: 4, rows: 7 },
+    8: { cols: 2, rows: 8 },
   },
   sla: {
     3: { cols: 3, rows: 4 },
-    7: { cols: 3, rows: 4 },
+    9: { cols: 3, rows: 4 },
+    17: { cols: 2, rows: 8 },
+    18: { cols: 3, rows: 4 },
+    19: { cols: 2, rows: 2 },
   },
 };
+const plainTitles = {
+  dpa: ["Signatures"],
+};
+// TODO(Debass): remove the namespace from pendingFrench when the official French text is added.
+const pendingFrench = ["sla", "dpa", "terms", "privacy"];
+
+/**
+ * Validate a single legal article block ('p', 'ul', or 'table').
+ * @param {object} block
+ * @param {number} entryNum
+ * @param {number} bIdx
+ * @param {string[]} fileErrors
+ */
+function validateBlock(block, entryNum, bIdx, fileErrors) {
+  if (!block || typeof block !== "object" || Array.isArray(block)) {
+    fileErrors.push(`Article ${entryNum}, block ${bIdx + 1}: block must be an object`);
+    return;
+  }
+
+  const keys = Object.keys(block);
+  if (keys.length !== 1 || (keys[0] !== "p" && keys[0] !== "ul" && keys[0] !== "table")) {
+    fileErrors.push(
+      `Article ${entryNum}, block ${bIdx + 1}: block must have exactly one key ('p', 'ul' or 'table'), got [${keys.join(", ")}]`,
+    );
+    return;
+  }
+
+  if (keys[0] === "p") {
+    if (typeof block.p !== "string" || block.p.trim() === "") {
+      fileErrors.push(
+        `Article ${entryNum}, block ${bIdx + 1}: 'p' value must be a non-empty string`,
+      );
+    }
+  } else if (keys[0] === "ul") {
+    if (
+      !Array.isArray(block.ul) ||
+      block.ul.length === 0 ||
+      block.ul.some((item) => typeof item !== "string" || item.trim() === "")
+    ) {
+      fileErrors.push(
+        `Article ${entryNum}, block ${bIdx + 1}: 'ul' value must be a non-empty array of non-empty strings`,
+      );
+    }
+  } else if (keys[0] === "table") {
+    const tbl = block.table;
+    if (!tbl || typeof tbl !== "object" || Array.isArray(tbl)) {
+      fileErrors.push(`Article ${entryNum}, block ${bIdx + 1}: 'table' value must be an object`);
+    } else if (
+      !Array.isArray(tbl.head) ||
+      tbl.head.length === 0 ||
+      tbl.head.some((col) => typeof col !== "string" || col.trim() === "")
+    ) {
+      fileErrors.push(
+        `Article ${entryNum}, block ${bIdx + 1}: 'table.head' must be a non-empty array of non-empty strings`,
+      );
+    } else if (
+      !Array.isArray(tbl.rows) ||
+      tbl.rows.length === 0 ||
+      tbl.rows.some(
+        (row) =>
+          !Array.isArray(row) ||
+          row.length !== tbl.head.length ||
+          row.some((cell) => typeof cell !== "string" || cell.trim() === ""),
+      )
+    ) {
+      fileErrors.push(
+        `Article ${entryNum}, block ${bIdx + 1}: 'table.rows' must be a non-empty array of rows where each row has ${tbl.head.length} non-empty strings`,
+      );
+    }
+  }
+}
 
 async function checkLegal() {
   let hasErrors = false;
 
   for (const ns of LEGAL_NAMESPACES) {
     const expectedCount = expected[ns];
+    const isPendingFrench = pendingFrench.includes(ns);
+    const nsPlainTitles = plainTitles[ns] || [];
     const data = {};
 
     for (const lng of ["en", "fr"]) {
@@ -73,12 +150,32 @@ async function checkLegal() {
       const fileErrors = [];
       const articles = parsed.articles;
 
-      if (!Array.isArray(articles)) {
+      if (lng === "fr" && isPendingFrench) {
+        if (!Array.isArray(articles) || articles.length === 0) {
+          fileErrors.push("Property 'articles' must be a non-empty array");
+        } else {
+          articles.forEach((art, idx) => {
+            const entryNum = idx + 1;
+            if (typeof art?.title !== "string" || art.title.trim() === "") {
+              fileErrors.push(`Article ${entryNum}: title is missing or not a string`);
+            }
+            if (!Array.isArray(art?.blocks) || art.blocks.length === 0) {
+              fileErrors.push(`Article ${entryNum}: blocks is missing or empty`);
+            } else {
+              art.blocks.forEach((block, bIdx) => validateBlock(block, entryNum, bIdx, fileErrors));
+            }
+          });
+        }
+      } else if (!Array.isArray(articles)) {
         fileErrors.push("Property 'articles' is not an array");
       } else {
         if (articles.length !== expectedCount) {
           fileErrors.push(`Expected ${expectedCount} articles, found ${articles.length}`);
         }
+
+        let phase = "numbered";
+        let annexIndex = 0;
+        let plainIndex = 0;
 
         articles.forEach((art, idx) => {
           const expectedNum = idx + 1;
@@ -86,72 +183,69 @@ async function checkLegal() {
 
           if (!art.title || typeof art.title !== "string") {
             fileErrors.push(`Article ${expectedNum}: title is missing or not a string`);
-          } else if (!art.title.startsWith(expectedPrefix)) {
-            fileErrors.push(
-              `Article ${expectedNum}: title "${art.title}" does not start with "${expectedPrefix}"`,
-            );
+          } else if (phase === "numbered") {
+            if (/^\d+\. /.test(art.title)) {
+              if (!art.title.startsWith(expectedPrefix)) {
+                fileErrors.push(
+                  `Article ${expectedNum}: title "${art.title}" does not start with "${expectedPrefix}"`,
+                );
+              }
+            } else if (idx > 0 && /^Annex [A-Z] — /.test(art.title)) {
+              phase = "annex";
+              if (!art.title.startsWith("Annex A — ")) {
+                fileErrors.push(
+                  `Article ${expectedNum}: annex title "${art.title}" does not start with "Annex A — "`,
+                );
+              }
+              annexIndex++;
+            } else if (idx > 0 && nsPlainTitles.length > 0 && art.title === nsPlainTitles[0]) {
+              phase = "plain";
+              plainIndex = 1;
+            } else {
+              fileErrors.push(
+                `Article ${expectedNum}: title "${art.title}" does not start with "${expectedPrefix}"`,
+              );
+            }
+          } else if (phase === "annex") {
+            if (nsPlainTitles.length > 0 && art.title === nsPlainTitles[0]) {
+              phase = "plain";
+              plainIndex = 1;
+            } else {
+              const expectedLetter = String.fromCharCode(65 + annexIndex);
+              const expectedAnnexPrefix = `Annex ${expectedLetter} — `;
+              if (
+                annexIndex >= 26 ||
+                !/^Annex [A-Z] — /.test(art.title) ||
+                !art.title.startsWith(expectedAnnexPrefix)
+              ) {
+                fileErrors.push(
+                  `Article ${expectedNum}: annex title "${art.title}" does not start with "${expectedAnnexPrefix}"`,
+                );
+              }
+              annexIndex++;
+            }
+          } else {
+            if (plainIndex >= nsPlainTitles.length || art.title !== nsPlainTitles[plainIndex]) {
+              const expectedPlain = nsPlainTitles[plainIndex] ?? "(none)";
+              fileErrors.push(
+                `Article ${expectedNum}: expected plain title "${expectedPlain}", found "${art.title}"`,
+              );
+            }
+            plainIndex++;
           }
 
           if (!Array.isArray(art.blocks) || art.blocks.length === 0) {
             fileErrors.push(`Article ${expectedNum}: blocks is missing or empty`);
           } else {
-            art.blocks.forEach((block, bIdx) => {
-              const keys = Object.keys(block);
-              if (
-                keys.length !== 1 ||
-                (keys[0] !== "p" && keys[0] !== "ul" && keys[0] !== "table")
-              ) {
-                fileErrors.push(
-                  `Article ${expectedNum}, block ${bIdx + 1}: block must have exactly one key ('p', 'ul' or 'table'), got [${keys.join(", ")}]`,
-                );
-              } else if (keys[0] === "p") {
-                if (typeof block.p !== "string" || block.p.trim() === "") {
-                  fileErrors.push(
-                    `Article ${expectedNum}, block ${bIdx + 1}: 'p' value must be a non-empty string`,
-                  );
-                }
-              } else if (keys[0] === "ul") {
-                if (
-                  !Array.isArray(block.ul) ||
-                  block.ul.length === 0 ||
-                  block.ul.some((item) => typeof item !== "string" || item.trim() === "")
-                ) {
-                  fileErrors.push(
-                    `Article ${expectedNum}, block ${bIdx + 1}: 'ul' value must be a non-empty array of non-empty strings`,
-                  );
-                }
-              } else if (keys[0] === "table") {
-                const tbl = block.table;
-                if (!tbl || typeof tbl !== "object" || Array.isArray(tbl)) {
-                  fileErrors.push(
-                    `Article ${expectedNum}, block ${bIdx + 1}: 'table' value must be an object`,
-                  );
-                } else if (
-                  !Array.isArray(tbl.head) ||
-                  tbl.head.length === 0 ||
-                  tbl.head.some((col) => typeof col !== "string" || col.trim() === "")
-                ) {
-                  fileErrors.push(
-                    `Article ${expectedNum}, block ${bIdx + 1}: 'table.head' must be a non-empty array of non-empty strings`,
-                  );
-                } else if (
-                  !Array.isArray(tbl.rows) ||
-                  tbl.rows.length === 0 ||
-                  tbl.rows.some(
-                    (row) =>
-                      !Array.isArray(row) ||
-                      row.length !== tbl.head.length ||
-                      row.some((cell) => typeof cell !== "string" || cell.trim() === ""),
-                  )
-                ) {
-                  fileErrors.push(
-                    `Article ${expectedNum}, block ${bIdx + 1}: 'table.rows' must be a non-empty array of rows where each row has ${tbl.head.length} non-empty strings`,
-                  );
-                }
-              }
-            });
+            art.blocks.forEach((block, bIdx) => validateBlock(block, expectedNum, bIdx, fileErrors));
           }
         });
+
+        if (nsPlainTitles.length > 0 && plainIndex !== nsPlainTitles.length) {
+          fileErrors.push(
+            `Missing expected plain title(s): ${nsPlainTitles.slice(plainIndex).join(", ")}`,
+          );
+        }
 
         // List block checks from lists[ns] (e.g. terms art 6 has 5 items, cgv art 19 has 5 items, dpa art 14 has 5 items)
         const nsLists = lists[ns] || {};
@@ -211,6 +305,13 @@ async function checkLegal() {
       } else {
         console.log(`OK: ${lng}/${ns}.json`);
       }
+    }
+
+    if (isPendingFrench) {
+      console.log(
+        `WARN: [${ns}] French translation pending official update (skipping FR counts, numbering and EN/FR parity)`,
+      );
+      continue;
     }
 
     // Parity check between en and fr

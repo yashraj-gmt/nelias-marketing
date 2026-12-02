@@ -1,10 +1,11 @@
 import { LegalPage } from "@/sections/legal/LegalPage.jsx";
 
+// TODO(Debass): the official French text of version 2.0 has not been supplied. The French page still shows the previous version (1.1) while the English notice says the French version prevails. Do not publish this English version until the French text is supplied or Debass decides otherwise.
 // TODO(Debass): the SEO title and description are derived from the document header; no approved SEO text exists for legal pages.
-// TODO(Debass): the DPA references the Privacy Policy (article 2), the Terms of Sale (articles 5 and 15), the Terms of Use (article 15), the Contract and its annexes. They appear as plain text; add links when those pages exist. The Terms of Use and Terms of Sale pages should link to this DPA.
-// TODO(Debass): the hosting statements here (main hosting in Grand-Bassam, recovery plan in Johannesburg, "planned recovery copies remain in Africa") must stay consistent with article 10 of the Terms of Use and with the marketing FAQ on hosting. Align them.
-// TODO(Debass): articles 5 and 13 name Hodi and CRMPUNCH as sub-processors and say other providers are listed in the customer area. Confirm the list matches the services actually activated.
-// TODO(Debass): legal review of articles 1 (Ivorian law no. 2013-450), 8 (breach notification), 9 (audits) and 10 (return of data) before publication.
+// TODO(Debass): this document refers to the Terms of Sale and Subscription (articles 11, 14, 15, 18) and the SLA. The Terms of Sale and Subscription page was removed from the website (the text is kept in cgv.json, not rendered); decide where it is published or whether the references change. Cross-references appear as plain text.
+// TODO(Debass): articles 6 and 7 and annex C name Hodi (Grand-Bassam, Johannesburg) and CRMPUNCH as sub-processors and describe the hosting as Tier III. Keep them consistent with the SLA (article 4), the Terms of Use (article 13), the Privacy Policy (articles 6 and 7), the Home page and the FAQ answer on hosting.
+// TODO(Debass): the DPA mentions the SOVEREIGN offer and a data-location commitment only in special conditions; the Home, Pricing and FAQ pages spell it "Sovereign". Confirm the naming.
+// TODO(Debass): annex D and the signature table are shown as published; confirm how the website uses them (acceptance is electronic under article 14).
 
 /**
  * Data Processing Agreement (DPA) legal document page.

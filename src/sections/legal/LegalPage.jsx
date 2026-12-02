@@ -25,9 +25,12 @@ export function LegalPage({ ns }) {
   const articles = t(`${ns}:articles`, { returnObjects: true }) || [];
   const page = t(`${ns}:page`, { returnObjects: true }) || {};
 
-  // Notice must ONLY exist if defined in active language (no fallback to English)
+  // Intro and notice must ONLY exist if defined in active language (no fallback to English)
   const currentLang = i18n.language || "en";
   const bundle = i18n.getResourceBundle ? i18n.getResourceBundle(currentLang, ns) : null;
+  const intro =
+    bundle?.meta?.intro ||
+    (i18n.getResource ? i18n.getResource(currentLang, ns, "meta.intro") : null);
   const notice =
     bundle?.meta?.notice ||
     (i18n.getResource ? i18n.getResource(currentLang, ns, "meta.notice") : null);
@@ -83,6 +86,13 @@ export function LegalPage({ ns }) {
               {meta.publisher && (
                 <p className="text-sm text-fg-muted">
                   <Linkified text={meta.publisher} />
+                </p>
+              )}
+
+              {/* Intro line (active language only) */}
+              {intro && (
+                <p className="mt-4 text-sm text-fg-muted">
+                  <Linkified text={frenchSpacing(intro, currentLang)} />
                 </p>
               )}
 

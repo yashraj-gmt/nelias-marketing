@@ -37,7 +37,7 @@ const BANNED = [
 
 const EXTENSIONS = new Set([".js", ".jsx", ".json", ".css"]);
 
-// Approved exceptions from the 26 October 2026 marketing document (Industry+ Packs coming soon)
+// Approved exceptions from the 26 October 2026 marketing document (Industry+ Packs coming soon) and official Terms of Use v5.0 art. 9
 const ALLOWED_SUBSTRINGS = [
   "industry+ pack (coming soon)",
   "industry+ packs - coming soon",
@@ -45,6 +45,8 @@ const ALLOWED_SUBSTRINGS = [
   "industry+ packs - bientôt disponibles",
   "industry+ packs are coming soon",
   "shown as coming soon",
+  "presented as “coming soon” or “in preparation” (in particular the industry+ packs)",
+  'industry+ packs as "coming soon" and not orderable',
 ];
 
 /**

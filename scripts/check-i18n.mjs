@@ -221,6 +221,9 @@ async function main() {
     // If missing, use empty arrays
   }
 
+  // TODO(Debass): remove the namespace from pendingFrench when the official French text is added.
+  const pendingFrench = allowlist.pendingFrench || [];
+
   const enFiles = (await readdir(enDir)).filter((f) => f.endsWith(".json"));
   const frFiles = (await readdir(frDir)).filter((f) => f.endsWith(".json"));
 
@@ -263,6 +266,19 @@ async function main() {
       continue;
     }
 
+    if (pendingFrench.includes(ns)) {
+      warnings.push(
+        `WARN [${ns}]: French translation pending official update (EN/FR comparison skipped)`,
+      );
+      perNamespaceSummary.push({
+        namespace: ns,
+        keys: 0,
+        errors: 0,
+        pending: true,
+      });
+      continue;
+    }
+
     const nsStats = { keyCount: 0, foundEnOnly };
     const nsErrorsBefore = errors.length;
 
@@ -277,6 +293,8 @@ async function main() {
   }
 
   for (const k of allowlist.enOnly || []) {
+    const kNs = k.split(".")[0];
+    if (pendingFrench.includes(kNs)) continue;
     if (!foundEnOnly.has(k)) {
       errors.push(`[enOnly key not found in English] ${k}`);
     }
@@ -285,7 +303,8 @@ async function main() {
   console.log("=== i18n Translation Check ===");
   console.log("Namespace Summary:");
   for (const s of perNamespaceSummary) {
-    console.log(`  - ${s.namespace.padEnd(14)} : ${s.keys} keys | ${s.errors} error(s)`);
+    const label = s.pending ? "pending French" : `${s.keys} keys`;
+    console.log(`  - ${s.namespace.padEnd(14)} : ${label} | ${s.errors} error(s)`);
   }
 
   if (warnings.length > 0) {
